@@ -915,7 +915,13 @@ em {
 }
 .agency-about-banner {
   padding-block: 95px;
-  background: var(--cta-gradient);
+  background-color: var(--brand-black);
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.62)),
+    url("./assets/avalon-media-stand-out-flyer.png");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
 }
 .agency-about-banner h2 {
   font-size: 37px;
