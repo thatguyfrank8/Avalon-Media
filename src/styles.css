@@ -164,6 +164,8 @@ h3 {
   width: 54px;
   height: 54px;
   border-radius: 15px;
+  color: var(--agency-icon-color);
+  font-size: 24px;
 }
 .agency-booking-icon {
   padding: 0;
@@ -1020,6 +1022,9 @@ em {
 .agency-pillar .agency-text-button {
   margin-top: auto;
   padding-top: 25px;
+}
+.agency-businesses .agency-heading-row > .agency-button-light {
+  padding-inline: 13px;
 }
 .agency-business-grid {
   display: grid;
