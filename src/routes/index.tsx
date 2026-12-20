@@ -1,160 +1,494 @@
-import { useEffect, useRef, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
+import { useEffect, useState } from "react";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { AgencyShell, usePageMeta } from "@/components/agency-shell";
 import { FlatIcon, type FlatIconName } from "@/components/flaticon-icon";
-import { agencyWhatsAppUrl, getStrategySessionRequestUrl, strategySessionBookingUrl, strategySessionMinutes } from "@/lib/agency-contact";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import darkLogo from "@/assets/avalon_media_logo_dark.png.asset.json";
-import avalonMark from "@/assets/avalon-mark.png";
-import whatsappIcon from "@/assets/whatsapp-icon.png";
-import team from "@/assets/team.jpg.asset.json";
-import campaign from "@/assets/campaign.jpg.asset.json";
-import education from "@/assets/education.jpg.asset.json";
-import finance from "@/assets/finance.jpg.asset.json";
-import workspace from "@/assets/workspace.jpg.asset.json";
-import strategy from "@/assets/strategy.jpg.asset.json";
-import usa from "@/assets/location-Usa-logo.png.asset.json";
-import uk from "@/assets/location-Uk-logo.png.asset.json";
-import canada from "@/assets/location-Canada-logo.png.asset.json";
-import nigeria from "@/assets/location-Nigeria-logo.png.asset.json";
-import ghana from "@/assets/location-Ghana-logo.png.asset.json";
-import kenya from "@/assets/location-Kenya-logo-1536x1024.png.asset.json";
+import { workSamples } from "@/lib/agency-content";
+import campaignPlanning from "@/assets/campaign-planning.jpg";
+import neverForgettableCampaign from "@/assets/never-forgettable-campaign.png";
+import meaningOverNoiseCampaign from "@/assets/meaning-over-noise-campaign.png";
+import builtOnYourValueCampaign from "@/assets/built-on-your-value-campaign.png";
+import marketingStrategyIcon from "@/assets/market-strategy.png";
+import competitorResearchIcon from "@/assets/competitor-research.png";
+import adCopyIcon from "@/assets/ad-copy.png";
+import metaAdsIcon from "@/assets/meta-ads.png";
+import googleAdsIcon from "@/assets/google-ads.png";
+import tiktokAdsIcon from "@/assets/tik-tok.png";
+import performanceReportingIcon from "@/assets/performance-reporting.png";
+import aiVideoAdvertIcon from "@/assets/video-advert.png";
+import landingPageIcon from "@/assets/landing-pages.png";
 
-const whatsappUrl = agencyWhatsAppUrl;
-const serviceGroups: Record<Category, { icon: FlatIconName; text: string; services: string[] }> = {
-  Marketing: { icon: "digital-marketing", text: "We create tailored strategies that drive engagement, increase visibility, and boost conversions which includes:", services: ["Digital Marketing", "Social Media Marketing", "Search Engine Optimisation", "Pay Per Click (PPC) Marketing", "Public Relations", "Influencer Marketing", "Content Marketing", "Email & SMS Marketing", "Online Reputation"] },
-  Technology: { icon: "web-development", text: "We design and develop websites, mobile apps, and e-commerce platforms that load fast, work across every device, and are built to convert visitors into leads and customers.", services: ["Website Design & Development", "Web & Mobile App Development", "E-commerce Solutions"] },
-  Design: { icon: "graphic-design", text: "Your brand is your first impression. We craft identities, visuals, and experiences that make you impossible to ignore and easy to trust.", services: ["Brand Design", "Graphic Design", "UX/UI Design"] },
+const approachSlides = [
+  {
+    title: "Start with what makes you worth choosing.",
+    text: "We find the truth about your business before we make it look good.",
+  },
+  {
+    title: "Make the idea clear, bold and memorable.",
+    text: "We turn that truth into an ad people can understand and remember.",
+  },
+  {
+    title: "Keep improving what people respond to.",
+    text: "We watch the results, learn quickly and make the next move clearly.",
+  },
+];
+
+const serviceData: Record<
+  "Marketing" | "Technology" | "Design",
+  { icon: FlatIconName; intro: string; items: string[] }
+> = {
+  Marketing: {
+    icon: "digital-marketing",
+    intro: "A plan first. Then ads that reach the right people.",
+    items: [
+      "Marketing Strategy",
+      "Market and Competitor Research",
+      "Ad Copy and Scripts",
+      "Meta Ads",
+      "Google Ads",
+      "TikTok Ads",
+      "Performance Reporting",
+    ],
+  },
+  Technology: {
+    icon: "web-development",
+    intro: "AI and smart pages that make a small business look sure of itself.",
+    items: ["AI Video Adverts", "Landing Pages"],
+  },
+  Design: {
+    icon: "graphic-design",
+    intro: "Visuals that make people trust you at first glance.",
+    items: [
+      "Graphics and Promotional Flyers",
+      "Advertising Creatives",
+      "Product Ad Visuals",
+      "Social Media Content Design",
+    ],
+  },
 };
-type Category = "Marketing" | "Technology" | "Design";
-const categories: Category[] = ["Marketing", "Technology", "Design"];
-const serviceIcons: Record<Category, FlatIconName[]> = {
-  Marketing: ["digital-marketing", "social-media", "seo", "ppc", "public-relations", "influencer", "content-marketing", "email-marketing", "reputation"],
-  Technology: ["web-development", "app-development", "ecommerce"],
-  Design: ["brand-design", "graphic-design", "ui-design"],
+
+const marketingServiceIcons: Record<string, string> = {
+  "Marketing Strategy": marketingStrategyIcon,
+  "Market and Competitor Research": competitorResearchIcon,
+  "Ad Copy and Scripts": adCopyIcon,
+  "Meta Ads": metaAdsIcon,
+  "Google Ads": googleAdsIcon,
+  "TikTok Ads": tiktokAdsIcon,
+  "Performance Reporting": performanceReportingIcon,
 };
-const locations = [{ name: "United States of America", image: usa }, { name: "United Kingdom", image: uk }, { name: "Canada", image: canada }, { name: "Nigeria", image: nigeria }, { name: "Ghana", image: ghana }, { name: "Kenya", image: kenya }];
-const referenceStats = [{ value: 500, suffix: "+", label: "Brands Served" }, { value: 1.5, suffix: "m+", label: "Leads Generated" }, { value: 80, suffix: "m+", label: "Traffic Driven" }, { value: 256, suffix: "m+", label: "In Client Revenue" }, { value: 32, suffix: "", label: "Countries Reached" }, { value: 60, suffix: "+", label: "Experts on Staff" }];
-const pillars: { icon: FlatIconName; title: string; text: string }[] = [
-  { icon: "analytics", title: "We Turn Data Into Revenue", text: "Every campaign we run is tied to a business outcome, not just impressions or clicks. SEO, PPC, social media, and content marketing work together as one system." },
-  { icon: "search-visibility", title: "Search Visibility That Goes Further", text: "We understand how buyers search and discover brands today. Your business gets found across every surface that matters, from organic search results to paid ads and social media." },
-  { icon: "partnership", title: "A Team That Works Like a Partner", text: "Our team becomes an extension of yours, bringing strategy, creativity, and accountability to every engagement." },
-  { icon: "target", title: "Your Growth Is Our Only Metric", text: "We don’t celebrate impressions. We celebrate your revenue milestones, your market expansion, and your next big win. When you win, we win." },
-  { icon: "optimization", title: "Continuous Optimization", text: "What worked last quarter may not work next quarter. We monitor what is working, test what could work better, and adjust continuously so your strategy stays ahead of the curve rather than chasing it." },
-  { icon: "handshake", title: "Long-Term Relationships", text: "We build strategies and systems designed to compound in value over time, and we invest in understanding your business deeply enough to grow alongside it." },
+
+const technologyServiceIcons: Record<string, string> = {
+  "AI Video Adverts": aiVideoAdvertIcon,
+  "Landing Pages": landingPageIcon,
+};
+
+const pillars = [
+  ["Never forgettable", "We don't make ads people scroll past. We make ideas that make them stop."],
+  [
+    "Meaning over noise",
+    "Attention is easy to buy. We make it mean something, so people trust what they see.",
+  ],
+  [
+    "Built on your value",
+    "We start with what makes your business worth choosing, then show it clearly.",
+  ],
 ];
-const businesses: { icon: FlatIconName; title: string; text: string }[] = [
-  { icon: "startup", title: "Startups and Founders", text: "You are building something from scratch and every naira or dollar needs to work. We help early-stage businesses establish a credible digital presence, attract their first wave of customers, and build marketing systems that scale as the business grows." },
-  { icon: "analytics", title: "Growing Businesses", text: "You have product-market fit and you are ready to grow faster than your current marketing can take you. We come in as a strategic partner, not just an execution team, to build the channels, campaigns, and content architecture that compound over time and give you a sustainable pipeline." },
-  { icon: "enterprise", title: "Enterprise and Corporate Brands", text: "You are operating at scale across multiple markets, stakeholder groups, or geographies, and you need a team that can handle the complexity. We manage integrated marketing strategies for organisations where the stakes are high and consistency matters." },
-  { icon: "nonprofit", title: "NGOs and Nonprofits", text: "Your audience is not just customers, it is donors, partners, beneficiaries, and communities. We understand the unique communication demands of mission-driven organisations, balancing reach, credibility, and budget efficiency." },
-];
-const cases = [
-  { name: "Checkers Nigeria", image: campaign, tags: "Digital Marketing · SEO · Web Design and Development", text: "Checkers Custard needed a stronger digital presence in a competitive market. Through targeted SEO including content optimization, backlink building, and keyword strategy, the reference campaign delivered a 30% increase in online sales and a 20% boost in customer satisfaction.", metric: "+30%", metricLabel: "Online sales", type: "FMCG" },
-  { name: "HP LIFE", image: education, tags: "Paid Media · PPC · Digital Marketing", text: "Global HP LIFE needed to dramatically scale course enrollments through paid media. Against a target of 1,800 sign-ups, the reference campaign delivered 15,187+ enrollments, 200K+ link clicks, and a 40.35% conversion rate, exceeding the goal by 728%.", metric: "15,187+", metricLabel: "Enrollments", type: "EDUCATION" },
-  { name: "Crusader Sterling", image: finance, tags: "Digital Marketing · SEO · Web Design and Development", text: "Nigeria’s leading pension fund administrator needed a website that matched their market position. The reference campaign redesigned their platform, delivering a 69.1% increase in organic impressions and 12% growth in organic clicks.", metric: "+69.1%", metricLabel: "Organic impressions", type: "FINANCE" },
-];
-const articles = [
-  { title: "5 Simple Yet Impactful Ways You Can Upgrade Your Small Business Space", category: "BUSINESS", image: workspace, text: "A thoughtful workspace can strengthen your brand and improve the customer experience. Start with clear signage, useful lighting, a welcoming entrance, and a layout that makes every visit easy. Your physical space and digital presence should tell the same story." },
-  { title: "Online Visibility Tactics for Competitive Markets", category: "MARKETING", image: strategy, text: "Visibility starts with understanding what your customers are searching for. Build useful service pages, keep your business profiles accurate, and answer real customer questions. Combine organic search with focused paid campaigns, then measure enquiries rather than impressions alone." },
-  { title: "How Much Do SEO Services Cost?", category: "SEO", image: team, text: "SEO investment depends on your starting point, competition, and goals. A useful scope combines technical improvements, relevant content, and ongoing measurement. Before comparing prices, compare the work included, how success is measured, and who will be accountable for delivery." },
+
+const expectations = [
+  [
+    "Ideas, Not Templates",
+    "Every campaign starts with your business, not a recycled format. If it could belong to anyone, we start again.",
+  ],
+  [
+    "Attention That Means Something",
+    "Views are easy to buy. We aim for the kind of attention that builds trust and leads to real enquiries.",
+  ],
+  [
+    "Clear Before Clever",
+    "We say what makes you worth choosing in words people understand and remember.",
+  ],
+  ["Pride in What You've Built", "Your business deserves to be presented as well as you run it."],
+  [
+    "Always Improving",
+    "We watch what's working, test what could work better, and tell you honestly which is which.",
+  ],
+  [
+    "Honest Partnership",
+    "We don't promise sales we can't control. We agree measurable goals such as enquiries, reach and cost per customer, and report on them plainly.",
+  ],
 ];
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [
-    { title: "AVALON MEDIA | Digital Marketing & Advertising Agency" },
-    { name: "description", content: "Marketing, technology, and design that grow businesses. Explore AVALON MEDIA’s digital marketing services and request a free 30-minute strategy session." },
-    { property: "og:title", content: "AVALON MEDIA | Digital Marketing & Advertising Agency" },
-    { property: "og:description", content: "Strategy, advertising, technology, and design for ambitious brands. Start with a free 30-minute strategy session." },
-    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
-  ] }), component: Index,
+  head: () => ({
+    meta: [
+      { title: "AVALON MEDIA | Creative Advertising Agency in Nigeria" },
+      {
+        name: "description",
+        content:
+          "Your best deserves better. AVALON MEDIA creates bold, memorable advertising for ambitious businesses. Book a free strategy session.",
+      },
+      { property: "og:title", content: "AVALON MEDIA | Creative Advertising Agency in Nigeria" },
+      {
+        property: "og:description",
+        content:
+          "Your best deserves better. AVALON MEDIA creates bold, memorable advertising for ambitious businesses. Book a free strategy session.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "AVALON MEDIA | Creative Advertising Agency in Nigeria" },
+      {
+        name: "twitter:description",
+        content:
+          "Your best deserves better. AVALON MEDIA creates bold, memorable advertising for ambitious businesses. Book a free strategy session.",
+      },
+    ],
+  }),
+  component: Index,
 });
 
-function CountUp({ value, suffix }: { value: number; suffix: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [count, setCount] = useState(value);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let frame = 0;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting) return;
-      observer.disconnect();
-      const start = performance.now();
-      const step = (now: number) => {
-        const progress = Math.min((now - start) / 1500, 1);
-        setCount(value * (1 - Math.pow(1 - progress, 3)));
-        if (progress < 1) frame = requestAnimationFrame(step);
-      };
-      frame = requestAnimationFrame(step);
-    }, { threshold: 0.6 });
-    observer.observe(el);
-    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
-  }, [value]);
-  return <span ref={ref}>{Number.isInteger(value) ? Math.round(count).toLocaleString() : count.toFixed(1)}{suffix}</span>;
-}
-
 function Index() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [dropdown, setDropdown] = useState<"services" | "resources" | null>(null);
-  const [category, setCategory] = useState<Category>("Marketing");
-  const [bookingOpen, setBookingOpen] = useState(false);
-  const [activeCase, setActiveCase] = useState<(typeof cases)[number] | null>(null);
-  const [article, setArticle] = useState<(typeof articles)[number] | null>(null);
+  usePageMeta(
+    "AVALON MEDIA | Creative Advertising Agency in Nigeria",
+    "Your best deserves better. AVALON MEDIA creates bold, memorable advertising for ambitious businesses. Book a free strategy session.",
+  );
+  const [category, setCategory] = useState<"Marketing" | "Technology" | "Design">("Marketing");
   const [slide, setSlide] = useState(0);
-  const closeNavigation = () => { setMenuOpen(false); setDropdown(null); };
-  const chooseCategory = (value: Category) => { setCategory(value); closeNavigation(); document.getElementById("services")?.scrollIntoView({ behavior: "smooth" }); };
-  const currentGroup = serviceGroups[category];
-  const stories = ["A stronger digital presence. A clearer path to growth.", "The right strategy turns attention into action.", "Marketing, technology, and design. Better together."];
-  return (
-    <main id="top" className="agency-shell dark">
-      <a className="agency-skip-link" href="#main-content">Skip to content</a>
-      <header className="agency-header">
-        <div className="agency-container agency-header-inner">
-          <a className="agency-brand" href="#top" onClick={closeNavigation} aria-label="AVALON MEDIA home"><img className="agency-header-logo" src={avalonMark} alt="" width="60" height="60" /><span>AVALON MEDIA</span></a>
-          <nav className="agency-desktop-nav" aria-label="Main navigation">
-            <Button variant="ghost" className="agency-nav-trigger" aria-expanded={dropdown === "services"} aria-controls="services-menu" onClick={() => setDropdown(dropdown === "services" ? null : "services")}>Services <FlatIcon name="chevron-down" size={14} className="agency-icon-light" /></Button>
-            <a href="#work" onClick={closeNavigation}>Our Works</a><a href="#about" onClick={closeNavigation}>About Us</a><a href="mailto:hello@avalonmedia.org?subject=Careers%20at%20AVALON%20MEDIA">Careers</a>
-            <Button variant="ghost" className="agency-nav-trigger" aria-expanded={dropdown === "resources"} aria-controls="resources-menu" onClick={() => setDropdown(dropdown === "resources" ? null : "resources")}>Resources <FlatIcon name="chevron-down" size={14} className="agency-icon-light" /></Button>
-            <a href="#contact" onClick={closeNavigation}>Contact</a>
-          </nav>
-          <Button className="agency-button agency-header-cta" onClick={() => setBookingOpen(true)}>Work With Us</Button>
-          <Button variant="ghost" size="icon" className="agency-menu-toggle" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <FlatIcon name="close" size={23} className="agency-icon-light" /> : <FlatIcon name="menu" size={23} className="agency-icon-light" />}</Button>
-        </div>
-        {dropdown === "services" && <div id="services-menu" className="agency-mega-menu agency-container">{categories.map((c) => <div key={c}><Button variant="ghost" onClick={() => chooseCategory(c)}>{c} <FlatIcon name="arrow-up-right" size={16} className="agency-icon-light" /></Button>{serviceGroups[c].services.map((s) => <a key={s} href="#services" onClick={() => chooseCategory(c)}>{s}</a>)}</div>)}</div>}
-        {dropdown === "resources" && <div id="resources-menu" className="agency-resource-menu"><a href="#insights" onClick={closeNavigation}>Blog & Insights <FlatIcon name="arrow-up-right" size={16} className="agency-icon-light" /></a><a href="#clients" onClick={closeNavigation}>Client Stories <FlatIcon name="arrow-up-right" size={16} className="agency-icon-light" /></a><a href="#recognition" onClick={closeNavigation}>Recognition <FlatIcon name="arrow-up-right" size={16} className="agency-icon-light" /></a></div>}
-        {menuOpen && <nav className="agency-mobile-nav" aria-label="Mobile navigation"><a href="#services" onClick={closeNavigation}>Services <FlatIcon name="arrow-up-right" size={16} className="agency-icon-light" /></a><a href="#work" onClick={closeNavigation}>Our Works <FlatIcon name="arrow-up-right" size={16} className="agency-icon-light" /></a><a href="#about" onClick={closeNavigation}>About Us <FlatIcon name="arrow-up-right" size={16} className="agency-icon-light" /></a><a href="mailto:hello@avalonmedia.org?subject=Careers">Careers <FlatIcon name="arrow-up-right" size={16} className="agency-icon-light" /></a><a href="#insights" onClick={closeNavigation}>Resources <FlatIcon name="arrow-up-right" size={16} className="agency-icon-light" /></a><a href="#contact" onClick={closeNavigation}>Contact <FlatIcon name="arrow-up-right" size={16} className="agency-icon-light" /></a><Button className="agency-button" onClick={() => { closeNavigation(); setBookingOpen(true); }}>Work With Us</Button></nav>}
-      </header>
+  const [isHovered, setIsHovered] = useState(false);
+  const [hasFocus, setHasFocus] = useState(false);
+  const [flippedPillars, setFlippedPillars] = useState<number[]>([]);
+  const current = serviceData[category];
+  const togglePillar = (index: number) => {
+    setFlippedPillars((flipped) =>
+      flipped.includes(index) ? flipped.filter((item) => item !== index) : [...flipped, index],
+    );
+  };
 
+  useEffect(() => {
+    if (isHovered || hasFocus || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      setSlide((currentSlide) => (currentSlide + 1) % approachSlides.length);
+    }, 5000);
+
+    return () => window.clearInterval(timer);
+  }, [hasFocus, isHovered]);
+
+  return (
+    <AgencyShell>
       <section className="agency-hero" aria-labelledby="hero-title">
-        <div className="agency-hero-inner"><h1 id="hero-title">Africa’s Premier Digital<br className="desktop-break" /> Marketing Agency</h1><p>500+ clients. 32 countries. $256M in client revenue. We build marketing, technology, and design systems that grow businesses, not just campaigns that spend budgets.</p>
-          <div className="agency-hero-actions"><Button asChild className="agency-button"><a href="#work">See Our Work</a></Button><Button className="agency-button agency-button-light" onClick={() => setBookingOpen(true)}>Book a Free Session <span className="agency-button-arrow"><FlatIcon name="arrow-right" size={20} className="agency-icon-light" /></span></Button></div>
+        <div className="agency-hero-inner">
+          <span className="agency-kicker">For business owners with something good to sell</span>
+          <h1 id="hero-title">How to Make Your Business Impossible to Scroll Past</h1>
+          <p>
+            Good businesses get ignored every day. Not because they're bad. The real reason is a
+            little embarrassing.
+          </p>
+          <div className="agency-hero-actions">
+            <Link to="/our-works" className="agency-button agency-button-light">
+              See Our Work
+            </Link>
+            <Link to="/contact" className="agency-button">
+              Book a Free Strategy Session
+            </Link>
+          </div>
         </div>
       </section>
-      <div id="main-content">
-        <section className="agency-showcase agency-container" aria-label="Our approach"><img src={team.url} alt="A creative team collaborating on a marketing strategy" fetchPriority="high" /><div className="agency-showcase-copy"><span>AVALON MEDIA</span><h2>Bold ideas.<br />Lasting impact.</h2><a href="#about">Meet your growth partner <FlatIcon name="arrow-up-right" size={20} className="agency-icon-light" /></a></div><span className="agency-photo-label">Stock photography</span></section>
-        <section className="agency-stat-strip" aria-label="Illustrative reference statistics"><div className="agency-stat-intro">Our Numbers Do the<br />Talking for Us<small>Reference figures</small></div>{referenceStats.map((stat) => <div className="agency-stat" key={stat.label}><CountUp value={stat.value} suffix={stat.suffix} /><p>{stat.label}</p></div>)}</section>
 
-        <section className="agency-section agency-global"><div className="agency-container"><h2>We are Your <em>Global Digital Marketing Partner</em></h2><p className="agency-section-copy">Our Marketing services are delivered across multiple locations through a globally connected team. This approach ensures consistent standards, reliable communication, and effective delivery regardless of region.</p><div className="agency-location-grid">{locations.map((loc) => <article className="agency-location" key={loc.name}><img src={loc.image.url} alt={loc.name + " landmark"} loading="lazy" /><div><h3>{loc.name}</h3><Button variant="ghost" onClick={() => setBookingOpen(true)}>Work with us <FlatIcon name="arrow-up-right" size={15} className="agency-icon-light" /></Button></div></article>)}</div><p className="agency-reference-note">Illustrative markets from the reference site; office locations are not confirmed.</p></div></section>
+      <section className="agency-showcase agency-container" aria-label="Our belief">
+        <img
+          src={campaignPlanning}
+          alt="Team planning a marketing campaign around a table"
+          fetchPriority="high"
+        />
+        <div className="agency-showcase-copy">
+          <h2>Great businesses deserve to be seen, felt and remembered.</h2>
+          <Link to="/about-us" className="agency-showcase-belief-button">
+            Our belief <FlatIcon name="arrow-up-right" size={18} className="agency-icon-light" />
+          </Link>
+        </div>
+      </section>
 
-        <section id="clients" className="agency-section agency-clients"><div className="agency-container"><div className="agency-heading-row"><div><h2>Amazing Clients,<br /><em>Amazing Results</em></h2><p className="agency-section-copy">Our clients have seen firsthand how AVALON MEDIA delivers on its promise. Hear from those who’ve experienced transformative results.</p></div><Button asChild className="agency-button agency-button-light"><a href="#work">See more stories <span className="agency-button-arrow"><FlatIcon name="arrow-right" size={20} className="agency-icon-light" /></span></a></Button></div><div className="agency-logo-strip" aria-label="Sample client names"><span>Sample clients:</span><strong>Checkers</strong><strong className="agency-logo-serif">HP LIFE</strong><strong>CRUSADER<br /><small>STERLING</small></strong><strong className="agency-logo-serif">VFD</strong><strong>British Council</strong></div><p className="agency-reference-note">Sample names from Socialander’s portfolio; not AVALON MEDIA endorsements.</p><div className="agency-story"><img src={[team.url, strategy.url, workspace.url][slide]} alt="Stock photography illustrating agency collaboration" loading="lazy" /><div className="agency-story-copy"><span>OUR APPROACH</span><h3>{stories[slide]}</h3><a href="#services">Discover what we do <FlatIcon name="arrow-up-right" size={20} className="agency-icon-light" /></a></div><div className="agency-story-controls"><Button variant="ghost" size="icon" aria-label="Previous story" onClick={() => setSlide((slide + 2) % 3)}><FlatIcon name="arrow-left" size={20} className="agency-icon-light" /></Button><span>0{slide + 1} / 03</span><Button variant="ghost" size="icon" aria-label="Next story" onClick={() => setSlide((slide + 1) % 3)}><FlatIcon name="arrow-right" size={20} className="agency-icon-light" /></Button></div></div></div></section>
+      <section className="agency-section">
+        <div className="agency-container">
+          <h2>
+            What We <em>Stand For</em>
+          </h2>
+          <div className="agency-pillar-grid agency-three-pillar-grid">
+            {pillars.map(([title, text], index) => {
+              const isFlipCard = index < 3;
+              const isFlipped = flippedPillars.includes(index);
+              const flipImage =
+                index === 0
+                  ? neverForgettableCampaign
+                  : index === 1
+                    ? meaningOverNoiseCampaign
+                    : builtOnYourValueCampaign;
+              const imageAlt =
+                index === 0
+                  ? "Orange banana shoes with the message: Be the brand they can't forget."
+                  : index === 1
+                    ? "Meaning over noise manifesto artwork with pale lines and an orange divider."
+                    : "Black keys with one orange key tagged brand, beside the message: Be the one they remember.";
 
-        <section id="services" className="agency-section agency-services"><div className="agency-container"><div className="agency-heading-row"><div><h2>How We Grow <em>Your Brand</em></h2><p className="agency-section-copy">We combine strategy, technology, and creativity to help you attract the right audience, convert them into customers, and scale faster than your competition. Here’s what that looks like across our core services.</p></div><Button className="agency-button agency-button-light" onClick={() => setBookingOpen(true)}>Explore All Services <span className="agency-button-arrow"><FlatIcon name="arrow-right" size={20} className="agency-icon-light" /></span></Button></div><div className="agency-services-layout"><div className="agency-service-sidebar"><div role="tablist" aria-label="Service categories" className="agency-service-tabs">{categories.map((c) => <Button key={c} role="tab" variant="ghost" aria-selected={category === c} aria-controls="service-panel" id={`tab-${c}`} className={`agency-service-tab ${category === c ? "is-active" : ""}`} onClick={() => setCategory(c)}><FlatIcon name={serviceGroups[c].icon} size={28} className="agency-category-icon" />{c}</Button>)}</div><p>{currentGroup.text}</p><Button variant="ghost" className="agency-text-button" onClick={() => setBookingOpen(true)}>Learn more <FlatIcon name="arrow-right" size={18} className="agency-icon-light" /></Button></div><div className="agency-service-grid" id="service-panel" role="tabpanel" aria-labelledby={`tab-${category}`}>{currentGroup.services.map((s, index) => <Button className="agency-service-item" variant="ghost" key={s} onClick={() => setBookingOpen(true)}><span className="agency-service-icon"><FlatIcon name={serviceIcons[category][index] ?? "digital-marketing"} size={30} /></span><span className="agency-service-label">{s}</span><FlatIcon name="arrow-up-right" size={16} className="agency-service-arrow agency-icon-light" /></Button>)}</div></div></div></section>
+              return (
+                <article
+                  className={`agency-pillar ${isFlipCard ? "agency-pillar-flip" : ""} ${isFlipped ? "is-flipped" : ""}`}
+                  key={title}
+                  tabIndex={isFlipCard ? 0 : undefined}
+                  role={isFlipCard ? "button" : undefined}
+                  aria-pressed={isFlipCard ? isFlipped : undefined}
+                  aria-label={
+                    isFlipCard ? `${title}. Hover or activate to view campaign artwork.` : undefined
+                  }
+                  onClick={isFlipCard ? () => togglePillar(index) : undefined}
+                  onKeyDown={
+                    isFlipCard
+                      ? (event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            event.currentTarget.click();
+                          }
+                        }
+                      : undefined
+                  }
+                >
+                  {isFlipCard ? (
+                    <div className="agency-pillar-flip-inner">
+                      <div className="agency-pillar-flip-face agency-pillar-flip-front">
+                        <div className="agency-pillar-top">
+                          <span>0{index + 1}</span>
+                        </div>
+                        <h3>{title}</h3>
+                        <p>{text}</p>
+                      </div>
+                      <div className="agency-pillar-flip-face agency-pillar-flip-back">
+                        <img src={flipImage} alt={imageAlt} />
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="agency-pillar-top">
+                        <span>0{index + 1}</span>
+                      </div>
+                      <h3>{title}</h3>
+                      <p>{text}</p>
+                    </>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
-        <section id="work" className="agency-section agency-work"><div className="agency-container"><h2>Real Clients. <em>Real Results.</em></h2><p className="agency-section-copy">We let the work speak for itself.</p><p className="agency-reference-note">Sample case studies from Socialander; not work completed by AVALON MEDIA.</p><div className="agency-case-list">{cases.map((item) => <article className="agency-case" key={item.name}><div className="agency-case-copy"><span className="agency-kicker">REFERENCE CASE STUDY · {item.type}</span><h3>{item.name}</h3><p className="agency-case-tags">{item.tags}</p><p>{item.text}</p><Button variant="ghost" className="agency-text-button" onClick={() => setActiveCase(item)}>See case study <FlatIcon name="arrow-right" size={18} className="agency-icon-light" /></Button></div><div className="agency-case-image"><img src={item.image.url} alt={`Stock photography illustrating ${item.type.toLowerCase()}`} loading="lazy" /><div className="agency-case-metric"><strong>{item.metric}</strong><span>{item.metricLabel}</span></div><span className="agency-case-country">Nigeria <FlatIcon name="arrow-up-right" size={18} className="agency-icon-light" /></span></div></article>)}</div></div></section>
+      <section className="agency-section agency-approach">
+        <div className="agency-container agency-heading-row">
+          <div>
+            <h2>
+              Ordinary is easy to forget. <em>Your business isn't.</em>
+            </h2>
+          </div>
+          <Link to="/services" className="agency-button agency-button-light">
+            See what we do
+          </Link>
+        </div>
+        <div
+          className="agency-container agency-carousel"
+          role="region"
+          aria-label="Our approach"
+          aria-roledescription="carousel"
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          onFocusCapture={() => setHasFocus(true)}
+          onBlurCapture={(event) =>
+            setHasFocus(event.currentTarget.contains(document.activeElement))
+          }
+        >
+          <div className="agency-carousel-copy" key={slide}>
+            <span>0{slide + 1} / 03</span>
+            <h3>{approachSlides[slide].title}</h3>
+            <p>{approachSlides[slide].text}</p>
+          </div>
+          <div className="agency-story-controls">
+            <button
+              type="button"
+              aria-label="Previous approach"
+              onClick={() =>
+                setSlide(
+                  (currentSlide) =>
+                    (currentSlide + approachSlides.length - 1) % approachSlides.length,
+                )
+              }
+            >
+              <FlatIcon name="arrow-left" size={20} />
+            </button>
+            <button
+              type="button"
+              aria-label="Next approach"
+              onClick={() => setSlide((currentSlide) => (currentSlide + 1) % approachSlides.length)}
+            >
+              <FlatIcon name="arrow-right" size={20} />
+            </button>
+          </div>
+        </div>
+      </section>
 
-        <section id="about" className="agency-about-banner"><div className="agency-container"><h2>We at AVALON MEDIA, scale companies sustainably in both emerging and mature economies through our <em>personalized solutions.</em></h2><Button asChild className="agency-button agency-button-light"><a href="#why">About us <span className="agency-button-arrow"><FlatIcon name="arrow-right" size={20} className="agency-icon-light" /></span></a></Button></div></section>
-        <section id="why" className="agency-section agency-why"><div className="agency-container"><h2>Why Brands Choose AVALON MEDIA as<br /><em>Digital Marketing Agency</em></h2><p className="agency-section-copy">We specialize in creating bespoke marketing strategies that are precisely aligned with your business objectives, ensuring you stay ahead in the competitive digital arena.</p><div className="agency-pillar-grid">{pillars.map((pillar, index) => <article className="agency-pillar" key={pillar.title}><div className="agency-pillar-top"><span className="agency-pillar-icon"><FlatIcon name={pillar.icon} size={34} /></span><span>0{index + 1}</span></div><h3>{pillar.title}</h3><p>{pillar.text}</p><Button variant="ghost" className="agency-text-button" onClick={() => setBookingOpen(true)}>Work with us <FlatIcon name="arrow-up-right" size={18} className="agency-icon-light" /></Button></article>)}</div></div></section>
-        <section className="agency-section agency-businesses"><div className="agency-container"><div className="agency-heading-row"><div><h2>We Know What Different Businesses<br /><em>Actually Need</em></h2><p className="agency-section-copy">Whatever stage you are at, if growth is the goal, we have done this before.</p></div><Button className="agency-button agency-button-light" onClick={() => setBookingOpen(true)}>Tell Us About Your Business <span className="agency-button-arrow"><FlatIcon name="arrow-right" size={20} className="agency-icon-light" /></span></Button></div><div className="agency-business-grid">{businesses.map((b, index) => <article key={b.title}><span>0{index + 1}</span><div className="agency-business-icon"><FlatIcon name={b.icon} size={38} /></div><h3>{b.title}</h3><p>{b.text}</p></article>)}</div></div></section>
-        <section id="recognition" className="agency-section agency-recognition"><div className="agency-container"><h2>Recognised as a leading<br /><em>digital marketing company</em></h2><p className="agency-section-copy">As a trusted Marketing Company, AVALON MEDIA is committed to delivering exceptional digital marketing results.</p><div className="agency-media-strip"><span>Sample media mentions:</span><strong>FORBES</strong><strong className="agency-logo-serif">The Guardian</strong><strong>BusinessDay</strong><strong>Clutch</strong><strong className="agency-logo-serif">Vanguard</strong></div><p className="agency-reference-note">Illustrative media placements; AVALON MEDIA coverage has not been verified.</p></div></section>
-        <section id="insights" className="agency-section agency-insights"><div className="agency-container"><div className="agency-heading-row"><div><h2>Insights From <em>the Team</em></h2><p className="agency-section-copy">Strategy, growth frameworks, and marketing perspectives.</p></div><span className="agency-kicker">MARKETING / STRATEGY / GROWTH</span></div><div className="agency-insight-grid">{articles.map((a) => <article className="agency-insight-card" key={a.title}><img src={a.image.url} alt="" loading="lazy" /><div><span className="agency-kicker">{a.category}</span><h3>{a.title}</h3><Button variant="ghost" className="agency-text-button" onClick={() => setArticle(a)}>Read more <FlatIcon name="arrow-right" size={18} className="agency-icon-light" /></Button></div></article>)}</div></div></section>
-        <section id="contact" className="agency-contact"><div className="agency-container agency-contact-inner"><h2>Ready to Grow Faster<br />Than Your Competition?</h2><p>Start with a free 30-minute strategy session.</p><Button className="agency-button agency-button-light" onClick={() => setBookingOpen(true)}>Book a Free Session <span className="agency-button-arrow"><FlatIcon name="arrow-right" size={20} className="agency-icon-light" /></span></Button></div></section>
-      </div>
-      <footer className="agency-footer"><div className="agency-container"><div className="agency-footer-top"><a className="agency-brand" href="#top"><img src={darkLogo.url} alt="" width="42" height="42" /><span>AVALON MEDIA</span></a><p>Bold ideas for a brighter tomorrow.<br />Real brands. Lasting impact.</p></div><div className="agency-footer-grid"><div><h3>Company</h3><a href="#about">About</a><a href="#work">Portfolio</a><a href="#insights">Blog</a><a href="mailto:hello@avalonmedia.org?subject=Careers">Careers</a><a href="mailto:hello@avalonmedia.org?subject=Internship">Internship program</a></div><div><h3>Services</h3>{categories.map((c) => <a href="#services" key={c} onClick={() => setCategory(c)}>{c}</a>)}</div><div><h3>Industries</h3>{["Technology", "Real Estate", "Finance", "Health", "Nonprofits", "Education", "Transportation"].map((i) => <a key={i} href="#contact">{i}</a>)}</div><div><h3>Markets</h3><span className="agency-footer-note">Illustrative regions</span>{["USA", "UK", "Canada", "Nigeria", "Ghana", "Kenya"].map((l) => <a key={l} href="#contact">{l}</a>)}</div><div className="agency-footer-contact"><h3>Contact Us</h3><a href="mailto:hello@avalonmedia.org"><FlatIcon name="email" size={18} />hello@avalonmedia.org</a><a href="tel:+2348028608476"><FlatIcon name="phone" size={18} />+234 802 860 8476</a><a href={whatsappUrl} target="_blank" rel="noreferrer">WhatsApp <FlatIcon name="arrow-up-right" size={14} className="agency-icon-light" /></a><div className="agency-social-links"><a aria-label="LinkedIn" href="https://www.linkedin.com/company/avalonmediahq/" target="_blank" rel="noreferrer"><FlatIcon name="linkedin" size={22} /></a><a aria-label="Instagram" href="https://www.instagram.com/avalonmedia.hq/" target="_blank" rel="noreferrer"><FlatIcon name="instagram" size={22} /></a><a aria-label="Facebook" href="https://www.facebook.com/avalonmedia.hq/" target="_blank" rel="noreferrer"><FlatIcon name="facebook" size={22} /></a></div></div></div><div className="agency-footer-bottom"><div className="agency-footer-legal"><span>© {new Date().getFullYear()} AVALON MEDIA. All rights reserved.</span></div><a href="#top">Back to top <FlatIcon name="arrow-up-right" size={16} className="agency-icon-light" /></a></div></div></footer>
-      <Button asChild size="icon" className="agency-whatsapp-float"><a href={whatsappUrl} target="_blank" rel="noreferrer" aria-label="Chat with AVALON MEDIA on WhatsApp"><img src={whatsappIcon} alt="" /></a></Button>
-      <Dialog open={bookingOpen} onOpenChange={setBookingOpen}><DialogContent className="agency-dialog"><DialogHeader><DialogTitle>Let’s talk about your growth.</DialogTitle><DialogDescription>Choose a time for your free {strategySessionMinutes}-minute strategy session.</DialogDescription></DialogHeader><div className="agency-booking-details"><span><FlatIcon name="calendar" size={24} className="agency-booking-icon" /> Online strategy session</span><span><FlatIcon name="partnership" size={24} className="agency-booking-icon" /> AVALON MEDIA</span><p>Select a time that works for you in our booking calendar.</p></div><Button asChild className="agency-button"><a href={strategySessionBookingUrl} target="_blank" rel="noreferrer">Book your session on Calendly <FlatIcon name="arrow-up-right" size={18} className="agency-icon-light" /></a></Button><a className="agency-dialog-email" href={getStrategySessionRequestUrl()} target="_blank" rel="noreferrer">Prefer WhatsApp? Message us</a><a className="agency-dialog-email" href="mailto:hello@avalonmedia.org?subject=Free%2030-minute%20strategy%20session">hello@avalonmedia.org</a></DialogContent></Dialog>
-      <Dialog open={activeCase !== null} onOpenChange={(open) => { if (!open) setActiveCase(null); }}><DialogContent className="agency-dialog agency-case-dialog"><DialogHeader><DialogTitle>{activeCase?.name}</DialogTitle><DialogDescription>Reference case study from Socialander’s portfolio; not an AVALON MEDIA engagement.</DialogDescription></DialogHeader>{activeCase && <><img src={activeCase.image.url} alt="Illustrative stock photograph" /><span className="agency-kicker">{activeCase.tags}</span><p>{activeCase.text}</p><strong className="agency-dialog-metric">{activeCase.metric} <small>{activeCase.metricLabel}</small></strong><Button className="agency-button" onClick={() => { setActiveCase(null); setBookingOpen(true); }}>Discuss your growth goals <FlatIcon name="arrow-up-right" size={18} className="agency-icon-light" /></Button></>}</DialogContent></Dialog>
-      <Dialog open={article !== null} onOpenChange={(open) => { if (!open) setArticle(null); }}><DialogContent className="agency-dialog agency-case-dialog"><DialogHeader><DialogTitle>{article?.title}</DialogTitle><DialogDescription>{article?.category} · AVALON MEDIA insights</DialogDescription></DialogHeader>{article && <><img src={article.image.url} alt="" /><p>{article.text}</p><Button className="agency-button" onClick={() => { setArticle(null); setBookingOpen(true); }}>Talk to our team <FlatIcon name="arrow-up-right" size={18} className="agency-icon-light" /></Button></>}</DialogContent></Dialog>
-    </main>
+      <section id="services" className="agency-section agency-services">
+        <div className="agency-container">
+          <h2>
+            Three Ways We Make <em>People Notice You</em>
+          </h2>
+          <div className="agency-services-layout">
+            <div className="agency-service-sidebar">
+              <div role="tablist" aria-label="Service categories" className="agency-service-tabs">
+                {(["Marketing", "Technology", "Design"] as const).map((name) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={category === name}
+                    key={name}
+                    className={`agency-service-tab ${category === name ? "is-active" : ""}`}
+                    onClick={() => setCategory(name)}
+                  >
+                    <FlatIcon name={serviceData[name].icon} size={28} />
+                    {name}
+                  </button>
+                ))}
+              </div>
+              <p>{current.intro}</p>
+              <Link
+                to={`/${category.toLowerCase()}`}
+                className="agency-text-button agency-service-learn-button"
+              >
+                Learn more <FlatIcon name="arrow-up-right" size={18} />
+              </Link>
+            </div>
+            <div className="agency-service-grid">
+              {current.items.map((item) => {
+                const customIcon =
+                  category === "Marketing"
+                    ? marketingServiceIcons[item]
+                    : category === "Technology"
+                      ? technologyServiceIcons[item]
+                      : undefined;
+
+                return (
+                  <div className="agency-service-item" key={item}>
+                    <span className="agency-service-icon">
+                      {customIcon ? (
+                        <img className="agency-service-custom-icon" src={customIcon} alt="" />
+                      ) : (
+                        <FlatIcon
+                          name={
+                            category === "Technology"
+                              ? "web-development"
+                              : category === "Design"
+                                ? "graphic-design"
+                                : "digital-marketing"
+                          }
+                          size={30}
+                        />
+                      )}
+                    </span>
+                    <span className="agency-service-label">{item}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {workSamples.length > 0 && (
+        <section className="agency-section agency-work">
+          <div className="agency-container">
+            <div className="agency-heading-row">
+              <h2>
+                Work <em>Worth Remembering</em>
+              </h2>
+              <Link to="/our-works" className="agency-button agency-button-light">
+                See all work
+              </Link>
+            </div>
+            <div className="agency-work-grid">
+              {workSamples.slice(0, 3).map((work) => (
+                <article className="agency-work-card" key={work.title}>
+                  {work.image && <img src={work.image} alt={work.title} />}
+                  <span>{work.category}</span>
+                  <h3>{work.title}</h3>
+                  <p>{work.description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="agency-about-banner">
+        <div className="agency-container">
+          <h2>We believe great businesses deserve to be seen, felt and remembered.</h2>
+          <p>
+            AVALON MEDIA is a creative marketing and advertising agency for ambitious businesses. We
+            challenge the copied, predictable way most businesses advertise and replace it with bold
+            ideas, honest storytelling and campaigns people remember.
+          </p>
+          <Link to="/about-us" className="agency-button agency-button-light">
+            About us
+          </Link>
+        </div>
+      </section>
+
+      <section className="agency-section agency-why">
+        <div className="agency-container">
+          <h2>
+            What You Can <em>Expect From Us</em>
+          </h2>
+          <p className="agency-section-copy">
+            No templates. No inflated promises. Work that does justice to what you've built.
+          </p>
+          <div className="agency-pillar-grid">
+            {expectations.map(([title, text], index) => (
+              <article className="agency-pillar" key={title}>
+                <div className="agency-pillar-top">
+                  <span className="agency-pillar-icon">0{index + 1}</span>
+                </div>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="agency-section agency-businesses">
+        <div className="agency-container">
+          <div className="agency-heading-row">
+            <h2>
+              Built For Businesses With <em>Something Worth Showing</em>
+            </h2>
+            <Link to="/contact" className="agency-button agency-button-light">
+              Tell Us About Your Business
+            </Link>
+          </div>
+          <div className="agency-business-grid">
+            <article>
+              <h3>Product Brands</h3>
+              <p>
+                You make something people should want. We turn it into advertising people stop for,
+                so your product gets chosen over the one next to it.
+              </p>
+            </article>
+            <article>
+              <h3>Service Businesses</h3>
+              <p>
+                Your service solves real problems, but a service is hard to show. We make your value
+                clear and visible, so the right customers trust you before they call.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </AgencyShell>
   );
 }
