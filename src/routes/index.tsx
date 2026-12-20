@@ -16,6 +16,10 @@ import tiktokAdsIcon from "@/assets/tik-tok.png";
 import performanceReportingIcon from "@/assets/performance-reporting.png";
 import aiVideoAdvertIcon from "@/assets/video-advert.png";
 import landingPageIcon from "@/assets/landing-pages.png";
+import graphicalFlyerIcon from "@/assets/graphical-flyer.png";
+import advertisingCreativesIcon from "@/assets/advertising-creatives.png";
+import productAdIcon from "@/assets/product-ad.png";
+import socialMediaContentDesignIcon from "@/assets/social-media_content_design.png";
 
 const approachSlides = [
   {
@@ -79,6 +83,13 @@ const marketingServiceIcons: Record<string, string> = {
 const technologyServiceIcons: Record<string, string> = {
   "AI Video Adverts": aiVideoAdvertIcon,
   "Landing Pages": landingPageIcon,
+};
+
+const designServiceIcons: Record<string, string> = {
+  "Graphics and Promotional Flyers": graphicalFlyerIcon,
+  "Advertising Creatives": advertisingCreativesIcon,
+  "Product Ad Visuals": productAdIcon,
+  "Social Media Content Design": socialMediaContentDesignIcon,
 };
 
 const pillars = [
@@ -371,7 +382,7 @@ function Index() {
                     ? marketingServiceIcons[item]
                     : category === "Technology"
                       ? technologyServiceIcons[item]
-                      : undefined;
+                      : designServiceIcons[item];
 
                 return (
                   <div className="agency-service-item" key={item}>
