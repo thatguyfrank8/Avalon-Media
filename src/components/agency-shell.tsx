@@ -73,9 +73,11 @@ function AgencyCTA() {
 export function AgencyShell({
   children,
   className = "",
+  showCTA = true,
 }: {
   children: ReactNode;
   className?: string;
+  showCTA?: boolean;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdown, setDropdown] = useState<"services" | "resources" | null>(null);
@@ -211,7 +213,7 @@ export function AgencyShell({
         )}
       </header>
       <div id="main-content">{children}</div>
-      <AgencyCTA />
+      {showCTA && <AgencyCTA />}
       <footer className="agency-footer">
         <div className="agency-container">
           <div className="agency-footer-top">

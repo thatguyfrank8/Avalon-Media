@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { AgencyShell, PageHeader, usePageMeta } from "@/components/agency-shell";
 import { FlatIcon } from "@/components/flaticon-icon";
 import type { Service } from "@/data/services";
@@ -6,7 +7,7 @@ export function ServicePage({ service }: { service: Service }) {
   usePageMeta(service.pageTitle, service.metaDescription);
 
   return (
-    <AgencyShell>
+    <AgencyShell showCTA={false}>
       <PageHeader title={service.headline} subhead={service.subhead} />
       <section className="agency-section agency-service-content">
         <div className="agency-container">
@@ -41,6 +42,13 @@ export function ServicePage({ service }: { service: Service }) {
         <div className="agency-container">
           <h2>Good To Know</h2>
           <p>{service.goodToKnow}</p>
+          <Link
+            to="/contact"
+            className="agency-button agency-button-light agency-service-booking-cta"
+          >
+            Book a Free Strategy Session
+            <FlatIcon name="arrow-right" size={20} className="agency-icon-light" />
+          </Link>
         </div>
       </section>
     </AgencyShell>
