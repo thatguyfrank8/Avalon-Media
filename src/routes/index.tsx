@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { AgencyShell, usePageMeta } from "@/components/agency-shell";
-import { FlatIcon, type FlatIconName } from "@/components/flaticon-icon";
+import { FlatIcon } from "@/components/flaticon-icon";
+import { getService, services, type ServiceSlug } from "@/data/services";
 import { workSamples } from "@/lib/agency-content";
 import campaignPlanning from "@/assets/campaign-planning.jpg";
 import neverForgettableCampaign from "@/assets/never-forgettable-campaign.png";
@@ -36,60 +37,29 @@ const approachSlides = [
   },
 ];
 
-const serviceData: Record<
-  "Marketing" | "Technology" | "Design",
-  { icon: FlatIconName; intro: string; items: string[] }
-> = {
-  Marketing: {
-    icon: "digital-marketing",
-    intro: "A plan first. Then ads that reach the right people.",
-    items: [
-      "Marketing Strategy",
-      "Market and Competitor Research",
-      "Ad Copy and Scripts",
-      "Meta Ads",
-      "Google Ads",
-      "TikTok Ads",
-      "Performance Reporting",
-    ],
-  },
-  Technology: {
-    icon: "web-development",
-    intro: "AI and smart pages that make a small business look sure of itself.",
-    items: ["AI Video Adverts", "Landing Pages"],
-  },
-  Design: {
-    icon: "graphic-design",
-    intro: "Visuals that make people trust you at first glance.",
-    items: [
-      "Graphics and Promotional Flyers",
-      "Advertising Creatives",
-      "Product Ad Visuals",
-      "Social Media Content Design",
-    ],
-  },
-};
-
-const marketingServiceIcons: Record<string, string> = {
+const serviceItemIcons: Record<string, string> = {
   "Marketing Strategy": marketingStrategyIcon,
-  "Market and Competitor Research": competitorResearchIcon,
   "Ad Copy and Scripts": adCopyIcon,
   "Meta Ads": metaAdsIcon,
   "Google Ads": googleAdsIcon,
   "TikTok Ads": tiktokAdsIcon,
   "Performance Reporting": performanceReportingIcon,
-};
-
-const technologyServiceIcons: Record<string, string> = {
   "AI Video Adverts": aiVideoAdvertIcon,
+  "Promotional Video Editing": aiVideoAdvertIcon,
   "Landing Pages": landingPageIcon,
-};
-
-const designServiceIcons: Record<string, string> = {
   "Graphics and Promotional Flyers": graphicalFlyerIcon,
   "Advertising Creatives": advertisingCreativesIcon,
   "Product Ad Visuals": productAdIcon,
   "Social Media Content Design": socialMediaContentDesignIcon,
+  "Customer and Audience Research": competitorResearchIcon,
+  "Competitor Review": competitorResearchIcon,
+  "Customer Review Analysis": performanceReportingIcon,
+  "Findings Report": performanceReportingIcon,
+  "Keyword Research": googleAdsIcon,
+  "On-Page SEO": landingPageIcon,
+  "Technical Site Check": performanceReportingIcon,
+  "Google Business Profile": googleAdsIcon,
+  "Monthly Progress Reports": performanceReportingIcon,
 };
 
 const pillars = [
@@ -161,12 +131,12 @@ function Index() {
     "AVALON MEDIA | Creative Advertising Agency in Nigeria",
     "Your best deserves better. AVALON MEDIA creates bold, memorable advertising for ambitious businesses. Book a free strategy session.",
   );
-  const [category, setCategory] = useState<"Marketing" | "Technology" | "Design">("Marketing");
+  const [activeServiceSlug, setActiveServiceSlug] = useState<ServiceSlug>("marketing");
   const [slide, setSlide] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [hasFocus, setHasFocus] = useState(false);
   const [flippedPillars, setFlippedPillars] = useState<number[]>([]);
-  const current = serviceData[category];
+  const current = getService(activeServiceSlug);
   const togglePillar = (index: number) => {
     setFlippedPillars((flipped) =>
       flipped.includes(index) ? flipped.filter((item) => item !== index) : [...flipped, index],
@@ -348,61 +318,44 @@ function Index() {
       <section id="services" className="agency-section agency-services">
         <div className="agency-container">
           <h2>
-            Three Ways We Make <em>People Notice You</em>
+            Ways We Make <em>People Notice You</em>
           </h2>
           <div className="agency-services-layout">
             <div className="agency-service-sidebar">
               <div role="tablist" aria-label="Service categories" className="agency-service-tabs">
-                {(["Marketing", "Technology", "Design"] as const).map((name) => (
+                {services.map((service) => (
                   <button
                     type="button"
                     role="tab"
-                    aria-selected={category === name}
-                    key={name}
-                    className={`agency-service-tab ${category === name ? "is-active" : ""}`}
-                    onClick={() => setCategory(name)}
+                    aria-selected={activeServiceSlug === service.slug}
+                    key={service.slug}
+                    className={`agency-service-tab ${activeServiceSlug === service.slug ? "is-active" : ""}`}
+                    onClick={() => setActiveServiceSlug(service.slug)}
                   >
-                    <FlatIcon name={serviceData[name].icon} size={28} />
-                    {name}
+                    <FlatIcon name={service.icon} size={28} />
+                    {service.name}
                   </button>
                 ))}
               </div>
-              <p>{current.intro}</p>
-              <Link
-                to={`/${category.toLowerCase()}`}
-                className="agency-text-button agency-service-learn-button"
-              >
+              <p>{current.cardIntro}</p>
+              <Link to={current.route} className="agency-text-button agency-service-learn-button">
                 Learn more <FlatIcon name="arrow-up-right" size={18} />
               </Link>
             </div>
             <div className="agency-service-grid">
               {current.items.map((item) => {
-                const customIcon =
-                  category === "Marketing"
-                    ? marketingServiceIcons[item]
-                    : category === "Technology"
-                      ? technologyServiceIcons[item]
-                      : designServiceIcons[item];
+                const customIcon = serviceItemIcons[item.title];
 
                 return (
-                  <div className="agency-service-item" key={item}>
+                  <div className="agency-service-item" key={item.title}>
                     <span className="agency-service-icon">
                       {customIcon ? (
                         <img className="agency-service-custom-icon" src={customIcon} alt="" />
                       ) : (
-                        <FlatIcon
-                          name={
-                            category === "Technology"
-                              ? "web-development"
-                              : category === "Design"
-                                ? "graphic-design"
-                                : "digital-marketing"
-                          }
-                          size={30}
-                        />
+                        <FlatIcon name={current.icon} size={30} />
                       )}
                     </span>
-                    <span className="agency-service-label">{item}</span>
+                    <span className="agency-service-label">{item.title}</span>
                   </div>
                 );
               })}

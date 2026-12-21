@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { FlatIcon } from "@/components/flaticon-icon";
 import { EMAIL, PHONE, SOCIAL_LINKS, WHATSAPP } from "@/config/site";
+import { services } from "@/data/services";
 import { posts } from "@/lib/agency-content";
 import avalonMark from "@/assets/avalon-mark.png";
 import whatsappIcon from "@/assets/whatsapp.png";
@@ -75,6 +76,8 @@ export function AgencyShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const postsVisible = posts.length > 0;
   const ebookVisible = true;
+  const serviceNavActive =
+    pathname === "/services" || services.some((service) => pathname === service.route);
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
@@ -108,7 +111,7 @@ export function AgencyShell({ children }: { children: ReactNode }) {
           <nav className="agency-desktop-nav" aria-label="Main navigation">
             <button
               type="button"
-              className={`agency-nav-trigger ${pathname.startsWith("/services") || pathname.startsWith("/marketing") || pathname.startsWith("/technology") || pathname.startsWith("/design") ? "is-active" : ""}`}
+              className={`agency-nav-trigger ${serviceNavActive ? "is-active" : ""}`}
               aria-expanded={dropdown === "services"}
               onClick={() => setDropdown(dropdown === "services" ? null : "services")}
             >
@@ -119,9 +122,11 @@ export function AgencyShell({ children }: { children: ReactNode }) {
             </button>
             {dropdown === "services" && (
               <div className="agency-mega-menu">
-                <Link to="/marketing">Marketing</Link>
-                <Link to="/technology">Technology</Link>
-                <Link to="/design">Design</Link>
+                {services.map((service) => (
+                  <Link to={service.route} key={service.slug}>
+                    {service.name}
+                  </Link>
+                ))}
               </div>
             )}
             <Link className={isActive("/our-works") ? "is-active" : ""} to="/our-works">
@@ -166,15 +171,16 @@ export function AgencyShell({ children }: { children: ReactNode }) {
             <Link to="/services" onClick={closeNav}>
               Services
             </Link>
-            <Link className="agency-mobile-subnav" to="/marketing" onClick={closeNav}>
-              Marketing
-            </Link>
-            <Link className="agency-mobile-subnav" to="/technology" onClick={closeNav}>
-              Technology
-            </Link>
-            <Link className="agency-mobile-subnav" to="/design" onClick={closeNav}>
-              Design
-            </Link>
+            {services.map((service) => (
+              <Link
+                className="agency-mobile-subnav"
+                to={service.route}
+                key={service.slug}
+                onClick={closeNav}
+              >
+                {service.name}
+              </Link>
+            ))}
             <Link to="/our-works" onClick={closeNav}>
               Our Works
             </Link>
@@ -222,9 +228,11 @@ export function AgencyShell({ children }: { children: ReactNode }) {
             </div>
             <div>
               <h3>Services</h3>
-              <Link to="/marketing">Marketing</Link>
-              <Link to="/technology">Technology</Link>
-              <Link to="/design">Design</Link>
+              {services.map((service) => (
+                <Link to={service.route} key={service.slug}>
+                  {service.name}
+                </Link>
+              ))}
             </div>
             <div>
               <h3>Who We Work With</h3>

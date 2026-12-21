@@ -16,6 +16,8 @@ describe("App routing", () => {
       "/marketing",
       "/technology",
       "/design",
+      "/market-research",
+      "/seo-optimization",
       "/our-works",
       "/about-us",
       "/blog",

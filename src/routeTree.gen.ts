@@ -15,8 +15,10 @@ import { Route as BlogRouteImport } from './routes/blog'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DesignRouteImport } from './routes/design'
 import { Route as EbookRouteImport } from './routes/ebook'
+import { Route as MarketResearchRouteImport } from './routes/market-research'
 import { Route as MarketingRouteImport } from './routes/marketing'
 import { Route as OurWorksRouteImport } from './routes/our-works'
+import { Route as SeoOptimizationRouteImport } from './routes/seo-optimization'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as TechnologyRouteImport } from './routes/technology'
 
@@ -50,6 +52,11 @@ const EbookRoute = EbookRouteImport.update({
   path: '/ebook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MarketResearchRoute = MarketResearchRouteImport.update({
+  id: '/market-research',
+  path: '/market-research',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MarketingRoute = MarketingRouteImport.update({
   id: '/marketing',
   path: '/marketing',
@@ -58,6 +65,11 @@ const MarketingRoute = MarketingRouteImport.update({
 const OurWorksRoute = OurWorksRouteImport.update({
   id: '/our-works',
   path: '/our-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SeoOptimizationRoute = SeoOptimizationRouteImport.update({
+  id: '/seo-optimization',
+  path: '/seo-optimization',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ServicesRoute = ServicesRouteImport.update({
@@ -78,8 +90,10 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/design': typeof DesignRoute
   '/ebook': typeof EbookRoute
+  '/market-research': typeof MarketResearchRoute
   '/marketing': typeof MarketingRoute
   '/our-works': typeof OurWorksRoute
+  '/seo-optimization': typeof SeoOptimizationRoute
   '/services': typeof ServicesRoute
   '/technology': typeof TechnologyRoute
 }
@@ -90,8 +104,10 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/design': typeof DesignRoute
   '/ebook': typeof EbookRoute
+  '/market-research': typeof MarketResearchRoute
   '/marketing': typeof MarketingRoute
   '/our-works': typeof OurWorksRoute
+  '/seo-optimization': typeof SeoOptimizationRoute
   '/services': typeof ServicesRoute
   '/technology': typeof TechnologyRoute
 }
@@ -103,8 +119,10 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/design': typeof DesignRoute
   '/ebook': typeof EbookRoute
+  '/market-research': typeof MarketResearchRoute
   '/marketing': typeof MarketingRoute
   '/our-works': typeof OurWorksRoute
+  '/seo-optimization': typeof SeoOptimizationRoute
   '/services': typeof ServicesRoute
   '/technology': typeof TechnologyRoute
 }
@@ -117,8 +135,10 @@ export interface FileRouteTypes {
     | '/contact'
     | '/design'
     | '/ebook'
+    | '/market-research'
     | '/marketing'
     | '/our-works'
+    | '/seo-optimization'
     | '/services'
     | '/technology'
   fileRoutesByTo: FileRoutesByTo
@@ -129,8 +149,10 @@ export interface FileRouteTypes {
     | '/contact'
     | '/design'
     | '/ebook'
+    | '/market-research'
     | '/marketing'
     | '/our-works'
+    | '/seo-optimization'
     | '/services'
     | '/technology'
   id:
@@ -141,8 +163,10 @@ export interface FileRouteTypes {
     | '/contact'
     | '/design'
     | '/ebook'
+    | '/market-research'
     | '/marketing'
     | '/our-works'
+    | '/seo-optimization'
     | '/services'
     | '/technology'
   fileRoutesById: FileRoutesById
@@ -154,8 +178,10 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   DesignRoute: typeof DesignRoute
   EbookRoute: typeof EbookRoute
+  MarketResearchRoute: typeof MarketResearchRoute
   MarketingRoute: typeof MarketingRoute
   OurWorksRoute: typeof OurWorksRoute
+  SeoOptimizationRoute: typeof SeoOptimizationRoute
   ServicesRoute: typeof ServicesRoute
   TechnologyRoute: typeof TechnologyRoute
 }
@@ -204,6 +230,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EbookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/market-research': {
+      id: '/market-research'
+      path: '/market-research'
+      fullPath: '/market-research'
+      preLoaderRoute: typeof MarketResearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/marketing': {
       id: '/marketing'
       path: '/marketing'
@@ -216,6 +249,13 @@ declare module '@tanstack/react-router' {
       path: '/our-works'
       fullPath: '/our-works'
       preLoaderRoute: typeof OurWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/seo-optimization': {
+      id: '/seo-optimization'
+      path: '/seo-optimization'
+      fullPath: '/seo-optimization'
+      preLoaderRoute: typeof SeoOptimizationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/services': {
@@ -242,8 +282,10 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   DesignRoute: DesignRoute,
   EbookRoute: EbookRoute,
+  MarketResearchRoute: MarketResearchRoute,
   MarketingRoute: MarketingRoute,
   OurWorksRoute: OurWorksRoute,
+  SeoOptimizationRoute: SeoOptimizationRoute,
   ServicesRoute: ServicesRoute,
   TechnologyRoute: TechnologyRoute,
 }
