@@ -70,7 +70,13 @@ function AgencyCTA() {
   );
 }
 
-export function AgencyShell({ children }: { children: ReactNode }) {
+export function AgencyShell({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdown, setDropdown] = useState<"services" | "resources" | null>(null);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -92,7 +98,7 @@ export function AgencyShell({ children }: { children: ReactNode }) {
   const isActive = (path: string) => pathname === path;
 
   return (
-    <main className="agency-shell dark">
+    <main className={`agency-shell dark ${className}`.trim()}>
       <a className="agency-skip-link" href="#main-content">
         Skip to content
       </a>

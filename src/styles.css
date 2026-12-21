@@ -711,7 +711,10 @@ em {
   gap: 20px;
 }
 .agency-service-tab {
+  display: flex;
+  align-items: center;
   justify-content: flex-start;
+  width: 100%;
   padding: 0;
   font-family: var(--font-display);
   font-weight: 700;
@@ -719,6 +722,7 @@ em {
   height: 52px;
   gap: 15px;
   color: var(--brand-subtle);
+  text-align: left;
 }
 .agency-service-tab.is-active {
   color: var(--foreground);
@@ -734,9 +738,9 @@ em {
   transition: transform 0.2s;
 }
 .agency-service-sidebar > p {
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.85;
-  color: var(--muted-foreground);
+  color: #d05301;
   margin-top: 28px;
 }
 .agency-service-sidebar .agency-service-learn-button {
@@ -1652,7 +1656,7 @@ em {
     flex-shrink: 0;
   }
   .agency-service-sidebar > p {
-    font-size: 12px;
+    font-size: 14px;
     margin-top: 18px;
   }
   .agency-service-grid {
@@ -1803,6 +1807,7 @@ em {
   }
   .agency-service-tab {
     font-size: 14px;
+    text-align: center;
   }
   .agency-service-tab svg {
     width: 16px;
@@ -2094,6 +2099,83 @@ em {
   color: var(--muted-foreground);
   line-height: 1.8;
 }
+.agency-about-section {
+  padding-block: 92px;
+  border-bottom: 1px solid var(--border);
+}
+.agency-about-section-inner {
+  display: grid;
+  grid-template-areas: "copy image";
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(40px, 7vw, 88px);
+}
+.agency-about-section.image-left .agency-about-section-inner {
+  grid-template-areas: "image copy";
+}
+.agency-about-copy {
+  grid-area: copy;
+  max-width: 39rem;
+}
+.agency-about-section.is-centered .agency-about-section-inner {
+  display: block;
+  max-width: 880px;
+  text-align: center;
+}
+.agency-about-section.is-centered .agency-about-copy {
+  margin-inline: auto;
+}
+.agency-about-section.is-mission {
+  padding-block: 132px;
+}
+.agency-about-label {
+  margin-bottom: 16px;
+  color: var(--agency-icon-color);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.agency-about-copy h2 {
+  max-width: 22ch;
+  font-size: clamp(36px, 3.8vw, 48px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.agency-about-section.is-centered .agency-about-copy h2 {
+  margin-inline: auto;
+}
+.agency-about-body {
+  max-width: 60ch;
+  margin-top: 22px;
+  color: color-mix(in oklab, var(--foreground) 75%, transparent);
+  font-size: 18px;
+  line-height: 1.8;
+}
+.agency-about-section.is-centered .agency-about-body {
+  margin-inline: auto;
+}
+.agency-about-image {
+  grid-area: image;
+  display: block;
+  width: 100%;
+  max-width: 540px;
+  aspect-ratio: 4 / 5;
+  justify-self: center;
+  border-radius: var(--radius);
+  object-fit: cover;
+}
+.agency-about-closing {
+  padding-block: 112px;
+  background: var(--brand-black);
+  text-align: center;
+}
+.agency-about-closing p {
+  font-family: var(--font-display);
+  font-size: clamp(34px, 4.2vw, 52px);
+  font-weight: 600;
+  line-height: 1.2;
+}
 .agency-service-section-heading {
   margin-bottom: 25px;
 }
@@ -2200,6 +2282,20 @@ em {
   .agency-page-header h1 {
     font-size: 42px;
   }
+  .agency-about-section-inner,
+  .agency-about-section.image-left .agency-about-section-inner {
+    grid-template-areas:
+      "copy"
+      "image";
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+  }
+  .agency-about-section.is-centered .agency-about-section-inner {
+    max-width: 800px;
+  }
+  .agency-about-section.is-mission {
+    padding-block: 104px;
+  }
   .agency-work-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -2229,6 +2325,28 @@ em {
   }
   .agency-page-header p {
     font-size: 14px;
+  }
+  .agency-about-section {
+    padding-block: 66px;
+  }
+  .agency-about-section.is-mission {
+    padding-block: 88px;
+  }
+  .agency-about-copy h2 {
+    font-size: 30px;
+  }
+  .agency-about-body {
+    margin-top: 18px;
+    font-size: 16px;
+  }
+  .agency-about-image {
+    max-width: 460px;
+  }
+  .agency-about-closing {
+    padding-block: 82px;
+  }
+  .agency-about-closing p {
+    font-size: 34px;
   }
   .agency-three-pillar-grid {
     grid-template-columns: 1fr;
@@ -2266,5 +2384,13 @@ em {
   }
   .agency-refusal {
     padding: 55px 20px;
+  }
+}
+.agency-shell-about > .agency-contact {
+  padding-block: 52px;
+}
+@media (max-width: 620px) {
+  .agency-shell-about > .agency-contact {
+    padding-block: 38px;
   }
 }
