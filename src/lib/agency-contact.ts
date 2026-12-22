@@ -1,7 +1,8 @@
-import { CALENDLY_URL, WHATSAPP } from "@/config/site";
+import { WHATSAPP } from "@/config/site";
 
 export const strategySessionMinutes = 30;
-export const strategySessionBookingUrl = CALENDLY_URL;
+export const strategySessionBookingUrl =
+  "https://calendly.com/avalonmedia/30min?hide_gdpr_banner=1&primary_color=d05301";
 export const agencyWhatsAppUrl = WHATSAPP;
 
 export function getStrategySessionRequestUrl() {

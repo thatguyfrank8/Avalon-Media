@@ -1,4 +1,3 @@
-export const CALENDLY_URL = "";
 export const CALENDLY_SCRIPT_URL = "https://assets.calendly.com/assets/external/widget.js";
 export const EBOOK_URL = "";
 export const EMAIL = "hello@avalonmedia.org";
