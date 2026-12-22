@@ -3,6 +3,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { FlatIcon } from "@/components/flaticon-icon";
 import { EMAIL, PHONE, SOCIAL_LINKS, WHATSAPP } from "@/config/site";
 import { services } from "@/data/services";
+import { strategySessionBookingUrl } from "@/lib/agency-contact";
 import { posts } from "@/lib/agency-content";
 import avalonMark from "@/assets/avalon-mark.png";
 import whatsappIcon from "@/assets/whatsapp.png";
@@ -61,10 +62,15 @@ function AgencyCTA() {
           Start with a free 30-minute strategy session. We'll talk about what you've built and how
           to make people notice it.
         </p>
-        <Link to="/contact" className="agency-button agency-button-light">
+        <a
+          href={strategySessionBookingUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="agency-button agency-button-light"
+        >
           Book a Free Strategy Session
           <FlatIcon name="arrow-right" size={20} className="agency-icon-light" />
-        </Link>
+        </a>
       </div>
     </section>
   );

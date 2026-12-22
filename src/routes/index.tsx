@@ -3,6 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { AgencyShell, usePageMeta } from "@/components/agency-shell";
 import { FlatIcon } from "@/components/flaticon-icon";
 import { getService, services, type ServiceSlug } from "@/data/services";
+import { strategySessionBookingUrl } from "@/lib/agency-contact";
 import { workSamples } from "@/lib/agency-content";
 import campaignPlanning from "@/assets/campaign-planning.jpg";
 import neverForgettableCampaign from "@/assets/never-forgettable-campaign.png";
@@ -169,9 +170,14 @@ function Index() {
             <Link to="/our-works" className="agency-button agency-button-light">
               See Our Work
             </Link>
-            <Link to="/contact" className="agency-button">
+            <a
+              href={strategySessionBookingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="agency-button"
+            >
               Book a Free Strategy Session
-            </Link>
+            </a>
           </div>
         </div>
       </section>

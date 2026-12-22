@@ -11,10 +11,8 @@ describe("Agency session requests", () => {
     expect(strategySessionMinutes).toBe(30);
   });
 
-  it("uses the configured Calendly booking link", () => {
-    expect(strategySessionBookingUrl).toBe(
-      "https://calendly.com/avalonmedia/30min?hide_gdpr_banner=1&primary_color=d05301",
-    );
+  it("uses the Calendly booking link", () => {
+    expect(strategySessionBookingUrl).toBe("https://calendly.com/avalonmedia/30min");
   });
 
   it("routes enquiries to AVALON MEDIA", () => {
